@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>EduVerse</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+<script>
+tailwind.config={theme:{extend:{colors:{violet:{400:'#a78bfa',500:'#8b5cf6',600:'#7c3aed',700:'#6d28d9'},surface:'#0c0a14',card:'#15121f',elevated:'#1c1829'}}}}
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:Inter,system-ui,sans-serif;background:#0c0a14;margin:0;color:#fff}
+.hide-scroll::-webkit-scrollbar{display:none}
+.hide-scroll{-ms-overflow-style:none;scrollbar-width:none}
+.glass{background:rgba(21,18,31,.92);backdrop-filter:blur(16px)}
+.page{display:none}.page.on{display:block}
+.screen{display:none;min-height:100vh;flex-direction:column}.screen.on{display:flex}
+.btn-p{background:linear-gradient(135deg,#8b5cf6,#7c3aed);box-shadow:0 4px 20px -4px rgba(139,92,246,.5)}
+.btn-p:active{transform:scale(.97)}
+.nav.on{color:#a78bfa}.nav.on i{filter:drop-shadow(0 0 6px rgba(167,139,250,.5))}
+.inp{width:100%;background:#1c1829;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:13px 15px;font-size:14px;color:#fff;outline:none}
+.inp:focus{border-color:rgba(139,92,246,.5)}
+.inp::placeholder{color:#64748b}
+#toasts{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:300;width:90%;max-width:340px;pointer-events:none}
+.toast{background:#1c1829;border:1px solid rgba(139,92,246,.35);padding:12px 14px;border-radius:14px;font-size:13px;margin-bottom:8px;display:flex;gap:10px;align-items:center;animation:tin .3s ease}
+@keyframes tin{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal.open{opacity:1;pointer-events:auto}
+.sheet{background:#15121f;border-radius:22px 22px 0 0;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;transform:translateY(100%);transition:transform .28s cubic-bezier(.32,.72,0,1);border:1px solid rgba(255,255,255,.06);border-bottom:0;padding:20px}
+.modal.open .sheet{transform:none}
+.fab{position:fixed;bottom:88px;right:16px;z-index:70;width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,#8b5cf6,#7c3aed);border:0;color:#fff;box-shadow:0 8px 24px rgba(139,92,246,.45);font-size:20px;cursor:pointer}
+.fab-menu{position:fixed;bottom:154px;right:16px;z-index:71;display:none;flex-direction:column;gap:8px;align-items:flex-end}
+.fab-menu.open{display:flex}
+.fab-opt{background:#1c1829;border:1px solid rgba(139,92,246,.3);padding:10px 14px;border-radius:12px;font-size:13px;color:#fff;display:flex;align-items:center;gap:8px;cursor:pointer}
+.liked{color:#f472b6!important}
+.joined{background:rgba(139,92,246,.28)!important;color:#c4b5fd!important}
+.filt-on{background:#7c3aed!important;color:#fff!important;border-color:transparent!important}
+.ring{background:linear-gradient(135deg,#a78bfa,#8b5cf6,#7c3aed);padding:2px;border-radius:999px;display:inline-block}
+</style>
+</head>
+<body>
+
+<div id="toasts"></div>
+
+<!-- LANDING -->
+<div id="sc-land" class="screen on items-center justify-center px-6 relative overflow-hidden">
+  <div class="absolute inset-0 pointer-events-none">
+    <div class="absolute -top-20 -left-10 w-72 h-72 rounded-full bg-violet-600/20 blur-[90px]"></div>
+    <div class="absolute -bottom-10 -right-10 w-64 h-64 rounded-full bg-violet-800/25 blur-[80px]"></div>
+  </div>
+  <div class="relative z-10 text-center max-w-sm w-full">
+    <div class="mx-auto mb-6 w-20 h-20 rounded-3xl bg-gradient-to-br from-violet-400 to-violet-700 flex items-center justify-center text-3xl font-black shadow-lg shadow-violet-500/30">EV</div>
+    <h1 class="text-4xl font-extrabold mb-2">EduVerse</h1>
+    <p class="text-violet-300 text-sm font-medium mb-3" data-i="tagline">Learn · Connect · Explore · Create</p>
+    <p class="text-slate-400 text-sm mb-8 leading-relaxed" data-i="land_desc">Оқушылардың қызығушылықтарын біріктіретін цифрлық білім беру экожүйесі</p>
+    <button onclick="go('sc-reg')" class="btn-p w-full py-3.5 rounded-2xl font-semibold mb-3" data-i="register">Тіркелу</button>
+    <button onclick="go('sc-login')" class="w-full py-3.5 rounded-2xl font-semibold border border-white/10 text-slate-300" data-i="login">Кіру</button>
+    <div class="mt-8 flex justify-center gap-2 flex-wrap">
+      <button onclick="setLang('kk')" class="lang-btn px-3 py-1.5 rounded-lg text-xs border border-white/10" data-lang="kk">Қаз</button>
+      <button onclick="setLang('ru')" class="lang-btn px-3 py-1.5 rounded-lg text-xs border border-white/10" data-lang="ru">Рус</button>
+      <button onclick="setLang('en')" class="lang-btn px-3 py-1.5 rounded-lg text-xs border border-white/10" data-lang="en">Eng</button>
+      <button onclick="setLang('tr')" class="lang-btn px-3 py-1.5 rounded-lg text-xs border border-white/10" data-lang="tr">Tür</button>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div id="sc-reg" class="screen px-5 pt-12 pb-8 relative">
+  <button onclick="go('sc-land')" class="absolute top-5 left-4 w-10 h-10 rounded-full bg-white/5 flex items-center justify-center"><i class="fa-solid fa-arrow-left text-slate-400"></i></button>
+  <div class="max-w-sm w-full mx-auto">
+    <h2 class="text-2xl font-bold mb-1" data-i="register">Тіркелу</h2>
+    <p class="text-slate-400 text-sm mb-5" data-i="reg_sub">Аккаунт жасап, контент жариялаңыз</p>
+    <div class="space-y-3 mb-5">
+      <input id="r-name" class="inp" data-ph="ph_name" placeholder="Толық аты"/>
+      <input id="r-user" class="inp" data-ph="ph_user" placeholder="Username"/>
+      <input id="r-email" class="inp" type="email" data-ph="ph_email" placeholder="Email"/>
+      <input id="r-pass" class="inp" type="password" data-ph="ph_pass" placeholder="Құпия сөз (мин. 6)"/>
+      <div class="grid grid-cols-2 gap-3">
+        <select id="r-grade" class="inp"><option value="7">7</option><option value="8">8</option><option value="9" selected>9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select>
+        <input id="r-city" class="inp" data-ph="ph_city" placeholder="Қала"/>
+      </div>
+      <input id="r-school" class="inp" data-ph="ph_school" placeholder="Мектеп"/>
+    </div>
+    <button onclick="doRegister()" class="btn-p w-full py-3.5 rounded-2xl font-semibold mb-3" data-i="create_acc">Аккаунт жасау</button>
+    <p class="text-center text-sm text-slate-500"><span data-i="have_acc">Аккаунт бар ма?</span> <button onclick="go('sc-login')" class="text-violet-400 font-medium" data-i="login">Кіру</button></p>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="sc-login" class="screen px-5 pt-12 pb-8 relative">
+  <button onclick="go('sc-land')" class="absolute top-5 left-4 w-10 h-10 rounded-full bg-white/5 flex items-center justify-center"><i class="fa-solid fa-arrow-left text-slate-400"></i></button>
+  <div class="max-w-sm w-full mx-auto">
+    <h2 class="text-2xl font-bold mb-1" data-i="login">Кіру</h2>
+    <p class="text-slate-400 text-sm mb-5" data-i="login_sub">Аккаунтыңызға кіріңіз</p>
+    <div class="space-y-3 mb-5">
+      <input id="l-email" class="inp" data-ph="ph_email_user" placeholder="Email немесе username"/>
+      <input id="l-pass" class="inp" type="password" data-ph="ph_pass2" placeholder="Құпия сөз"/>
+    </div>
+    <button onclick="doLogin()" class="btn-p w-full py-3.5 rounded-2xl font-semibold mb-3" data-i="login">Кіру</button>
+    <p class="text-center text-sm text-slate-500"><span data-i="no_acc">Аккаунт жоқ па?</span> <button onclick="go('sc-reg')" class="text-violet-400 font-medium" data-i="register">Тіркелу</button></p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden min-h-screen pb-20">
+  <header class="sticky top-0 z-40 glass border-b border-white/5 px-4 h-13 h-14 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-400 to-violet-700 flex items-center justify-center text-[10px] font-black">EV</div>
+      <span class="font-semibold text-[16px]" id="hdr">EduVerse</span>
+    </div>
+    <div class="flex items-center gap-1">
+      <button onclick="openLang()" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 text-xs font-bold" id="lang-badge">KK</button>
+      <button onclick="toast(t('notif_none'))" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-400"><i class="fa-solid fa-bell text-sm"></i></button>
+    </div>
+  </header>
+
+  <!-- HOME -->
+  <div id="pg-home" class="page on px-4 pt-4">
+    <div class="rounded-2xl p-4 mb-4 bg-gradient-to-br from-violet-600 to-violet-900 shadow-lg shadow-violet-500/20">
+      <p class="text-violet-200 text-sm mb-0.5"><span data-i="hello">Сәлем</span>, <span id="hi-name">—</span></p>
+      <h2 class="text-lg font-bold mb-3" data-i="what_learn">Бүгін не үйренеміз?</h2>
+      <div class="flex gap-2">
+        <button onclick="openCreatePost()" class="flex-1 py-2.5 rounded-xl bg-white text-violet-800 text-sm font-semibold" data-i="write_post">Пост жазу</button>
+        <button onclick="openCreateShort()" class="flex-1 py-2.5 rounded-xl bg-white/15 border border-white/20 text-sm font-semibold" data-i="make_short">Shorts</button>
+      </div>
+    </div>
+    <h3 class="font-semibold text-sm mb-3" data-i="feed">Лента</h3>
+    <div id="feed"></div>
+    <div id="feed-empty" class="hidden text-center py-12 text-slate-500 text-sm">
+      <i class="fa-regular fa-pen-to-square text-2xl mb-2 text-violet-500/40 block"></i>
+      <span data-i="no_posts">Әлі пост жоқ. Біріншіні жасаңыз!</span>
+    </div>
+  </div>
+
+  <!-- SHORTS -->
+  <div id="pg-shorts" class="page">
+    <div id="shorts-box" class="min-h-[70vh]"></div>
+    <div id="shorts-empty" class="hidden text-center py-20 text-slate-500 text-sm">
+      <i class="fa-solid fa-play text-2xl mb-2 text-violet-500/40 block"></i>
+      <span data-i="no_shorts">Shorts жоқ</span>
+    </div>
+  </div>
+
+  <!-- COMMUNITIES -->
+  <div id="pg-comm" class="page px-4 pt-4">
+    <div class="flex gap-2 mb-3 overflow-x-auto hide-scroll">
+      <button onclick="filtComm('all',this)" class="filt filt-on px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap" data-i="all">Барлығы</button>
+      <button onclick="filtComm('school',this)" class="filt px-3 py-1.5 rounded-full text-xs bg-elevated text-slate-300 border border-white/5 whitespace-nowrap" data-i="school">Мектепішілік</button>
+      <button onclick="filtComm('region',this)" class="filt px-3 py-1.5 rounded-full text-xs bg-elevated text-slate-300 border border-white/5 whitespace-nowrap" data-i="region">Аймақтық</button>
+      <button onclick="filtComm('national',this)" class="filt px-3 py-1.5 rounded-full text-xs bg-elevated text-slate-300 border border-white/5 whitespace-nowrap" data-i="national">Жалпыұлттық</button>
+    </div>
+    <input id="comm-q" class="inp mb-4" data-ph="ph_search_comm" placeholder="Іздеу..." oninput="searchComm(this.value)"/>
+    <div id="comm-grid" class="grid grid-cols-2 gap-3 mb-4"></div>
+    <button onclick="openCreateComm()" class="w-full py-3 rounded-2xl border border-dashed border-violet-500/30 text-violet-400 text-sm font-medium" data-i="new_comm">+ Жаңа қауымдастық</button>
+  </div>
+
+  <!-- CHATS -->
+  <div id="pg-chats" class="page px-4 pt-4">
+    <div onclick="openAI()" class="rounded-2xl p-4 mb-4 flex items-center gap-3 bg-gradient-to-r from-violet-600/80 to-violet-800/70 cursor-pointer">
+      <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center"><i class="fa-solid fa-robot"></i></div>
+      <div class="flex-1"><p class="font-semibold text-sm" data-i="ai_title">AI Көмекші</p><p class="text-xs text-violet-200/80" data-i="ai_sub">Тапсырманы түсіндіру</p></div>
+    </div>
+    <div onclick="openChat('Данияр','Сәлем!')" class="flex items-center gap-3 p-3 rounded-2xl hover:bg-white/5 cursor-pointer mb-1">
+      <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=dani&backgroundColor=1c1829" class="w-11 h-11 rounded-full"/>
+      <div class="flex-1 min-w-0"><p class="font-medium text-sm">Данияр</p><p class="text-sm text-slate-400 truncate">Сәлем!</p></div>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div id="pg-prof" class="page px-4 pt-5">
+    <div class="text-center mb-5">
+      <div class="relative inline-block mb-2">
+        <div class="ring">
+          <img id="p-avatar" src="" class="w-20 h-20 rounded-full block bg-elevated" alt=""/>
+        </div>
+        <button onclick="changeAvatar()" class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-violet-600 border-2 border-surface flex items-center justify-center text-xs"><i class="fa-solid fa-camera"></i></button>
+      </div>
+      <h2 id="p-name" class="text-xl font-bold">—</h2>
+      <p class="text-slate-500 text-sm"><span id="p-user">@—</span> · <span id="p-grade">—</span></p>
+      <p id="p-bio" class="text-sm text-slate-400 mt-2">—</p>
+      <p class="text-xs text-slate-500 mt-1"><span id="p-school">—</span> · <span id="p-city">—</span></p>
+      <button onclick="openEdit()" class="mt-3 px-4 py-2 rounded-xl bg-violet-500/15 text-violet-300 text-sm font-medium border border-violet-500/20" data-i="edit_prof">Профильді өңдеу</button>
+    </div>
+    <div class="grid grid-cols-3 gap-2 mb-5">
+      <div class="rounded-2xl bg-card border border-white/5 py-3 text-center"><p class="text-lg font-bold text-violet-400" id="p-xp">0</p><p class="text-[10px] text-slate-500">XP</p></div>
+      <div class="rounded-2xl bg-card border border-white/5 py-3 text-center"><p class="text-lg font-bold text-violet-300" id="p-posts">0</p><p class="text-[10px] text-slate-500" data-i="posts">Пост</p></div>
+      <div class="rounded-2xl bg-card border border-white/5 py-3 text-center"><p class="text-lg font-bold text-violet-300" id="p-comms">0</p><p class="text-[10px] text-slate-500" data-i="comms">Қауымдастық</p></div>
+    </div>
+    <h3 class="font-semibold text-sm mb-2" data-i="my_posts">Менің посттарым</h3>
+    <div id="my-posts" class="space-y-2 mb-4"></div>
+    <button onclick="logout()" class="w-full py-3 rounded-2xl border border-red-500/20 text-red-400 text-sm font-medium" data-i="logout">Шығу</button>
+  </div>
+
+  <!-- FAB -->
+  <button class="fab" id="fab" onclick="toggleFab()"><i class="fa-solid fa-plus" id="fab-i"></i></button>
+  <div class="fab-menu" id="fab-menu">
+    <button class="fab-opt" onclick="openCreatePost()"><span data-i="write_post">Пост</span><i class="fa-solid fa-pen text-violet-400"></i></button>
+    <button class="fab-opt" onclick="openCreateShort()"><span data-i="make_short">Shorts</span><i class="fa-solid fa-play text-fuchsia-400"></i></button>
+    <button class="fab-opt" onclick="openCreateComm()"><span data-i="new_comm">Қауымдастық</span><i class="fa-solid fa-users text-cyan-400"></i></button>
+  </div>
+
+  <nav class="fixed bottom-0 left-0 right-0 glass border-t border-white/5 px-1 pt-1.5 pb-2 z-50">
+    <div class="flex justify-around">
+      <button onclick="showPg('home')" class="nav on flex flex-col items-center py-1 px-2 min-w-[56px]" data-pg="home"><i class="fa-solid fa-house text-lg"></i><span class="text-[10px] mt-0.5" data-i="nav_home">Басты</span></button>
+      <button onclick="showPg('shorts')" class="nav flex flex-col items-center py-1 px-2 min-w-[56px] text-slate-500" data-pg="shorts"><i class="fa-solid fa-play text-lg"></i><span class="text-[10px] mt-0.5">Shorts</span></button>
+      <button onclick="showPg('comm')" class="nav flex flex-col items-center py-1 px-2 min-w-[56px] text-slate-500" data-pg="comm"><i class="fa-solid fa-users text-lg"></i><span class="text-[10px] mt-0.5" data-i="nav_comm">Қауымдастық</span></button>
+      <button onclick="showPg('chats')" class="nav flex flex-col items-center py-1 px-2 min-w-[56px] text-slate-500" data-pg="chats"><i class="fa-solid fa-comments text-lg"></i><span class="text-[10px] mt-0.5" data-i="nav_chats">Чаттар</span></button>
+      <button onclick="showPg('prof')" class="nav flex flex-col items-center py-1 px-2 min-w-[56px] text-slate-500" data-pg="prof"><i class="fa-solid fa-user text-lg"></i><span class="text-[10px] mt-0.5" data-i="nav_prof">Профиль</span></button>
+    </div>
+  </nav>
+</div>
+
+<!-- MODALS -->
+<div id="m-post" class="modal" onclick="if(event.target===this)closeM('m-post')">
+  <div class="sheet">
+    <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-4"></div>
+    <h3 class="font-bold text-lg mb-3" data-i="write_post">Пост жазу</h3>
+    <textarea id="post-txt" class="inp resize-none mb-3" rows="4" data-ph="ph_post" placeholder="Не ойлайсыз?"></textarea>
+    <select id="post-comm" class="inp mb-3 text-slate-300">
+      <option value="Жалпы">Жалпы / General</option>
+      <option value="Python Club">Python Club</option>
+      <option value="Science">Science</option>
+      <option value="Books">Books</option>
+      <option value="Music">Music</option>
+    </select>
+    <button onclick="publishPost()" class="btn-p w-full py-3 rounded-xl font-semibold text-sm" data-i="publish">Жариялау</button>
+  </div>
+</div>
+
+<div id="m-short" class="modal" onclick="if(event.target===this)closeM('m-short')">
+  <div class="sheet">
+    <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-4"></div>
+    <h3 class="font-bold text-lg mb-3" data-i="make_short">Shorts</h3>
+    <input id="short-title" class="inp mb-3" data-ph="ph_title" placeholder="Тақырып"/>
+    <textarea id="short-desc" class="inp resize-none mb-3" rows="3" data-ph="ph_desc" placeholder="Сипаттама"></textarea>
+    <select id="short-topic" class="inp mb-3 text-slate-300">
+      <option>Science</option><option>Programming</option><option>Math</option><option>Art</option><option>Other</option>
+    </select>
+    <button onclick="publishShort()" class="btn-p w-full py-3 rounded-xl font-semibold text-sm" data-i="publish">Жариялау</button>
+  </div>
+</div>
+
+<div id="m-edit" class="modal" onclick="if(event.target===this)closeM('m-edit')">
+  <div class="sheet" style="max-height:92vh">
+    <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-4"></div>
+    <h3 class="font-bold text-lg mb-3" data-i="edit_prof">Профильді өңдеу</h3>
+    <div class="text-center mb-3">
+      <img id="edit-av" src="" class="w-16 h-16 rounded-full mx-auto mb-2 bg-elevated"/>
+      <button onclick="changeAvatar()" class="text-xs text-violet-400" data-i="change_photo">Суретті өзгерту</button>
+    </div>
+    <div class="space-y-2.5 mb-4">
+      <input id="e-name" class="inp" data-ph="ph_name"/>
+      <input id="e-user" class="inp" data-ph="ph_user"/>
+      <textarea id="e-bio" class="inp resize-none" rows="2" data-ph="ph_bio"></textarea>
+      <div class="grid grid-cols-2 gap-2">
+        <select id="e-grade" class="inp"><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select>
+        <input id="e-city" class="inp" data-ph="ph_city"/>
+      </div>
+      <input id="e-school" class="inp" data-ph="ph_school"/>
+      <input id="e-email" class="inp" type="email" data-ph="ph_email"/>
+    </div>
+    <button onclick="saveProfile()" class="btn-p w-full py-3 rounded-xl font-semibold text-sm mb-2" data-i="save">Сақтау</button>
+    <button onclick="closeM('m-edit')" class="w-full py-2 text-sm text-slate-400" data-i="cancel">Болдырмау</button>
+  </div>
+</div>
+
+<div id="m-comm" class="modal" onclick="if(event.target===this)closeM('m-comm')">
+  <div class="sheet">
+    <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-4"></div>
+    <h3 class="font-bold text-lg mb-3" data-i="new_comm">Жаңа қауымдастық</h3>
+    <input id="c-name" class="inp mb-3" data-ph="ph_comm_name"/>
+    <select id="c-type" class="inp mb-3 text-slate-300">
+      <option value="school">School</option><option value="region">Region</option><option value="national">National</option>
+    </select>
+    <button onclick="createComm()" class="btn-p w-full py-3 rounded-xl font-semibold text-sm" data-i="create">Құру</button>
+  </div>
+</div>
+
+<div id="m-lang" class="modal" onclick="if(event.target===this)closeM('m-lang')">
+  <div class="sheet">
+    <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-4"></div>
+    <h3 class="font-bold text-lg mb-3" data-i="language">Тіл</h3>
+    <div class="space-y-2">
+      <button onclick="setLang('kk');closeM('m-lang')" class="w-full text-left p-3 rounded-xl bg-elevated border border-white/5">🇰🇿 Қазақша</button>
+      <button onclick="setLang('ru');closeM('m-lang')" class="w-full text-left p-3 rounded-xl bg-elevated border border-white/5">🇷🇺 Русский</button>
+      <button onclick="setLang('en');closeM('m-lang')" class="w-full text-left p-3 rounded-xl bg-elevated border border-white/5">🇬🇧 English</button>
+      <button onclick="setLang('tr');closeM('m-lang')" class="w-full text-left p-3 rounded-xl bg-elevated border border-white/5">🇹🇷 Türkçe</button>
+    </div>
+  </div>
+</div>
+
+<div id="m-ai" class="modal" onclick="if(event.target===this)closeM('m-ai')">
+  <div class="sheet flex flex-col p-0" style="height:80vh;padding:0">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-white/5">
+      <p class="font-semibold text-sm" data-i="ai_title">AI Көмекші</p>
+      <button onclick="closeM('m-ai')" class="w-8 h-8 rounded-full bg-white/5"><i class="fa-solid fa-xmark text-slate-400"></i></button>
+    </div>
+    <div id="ai-msgs" class="flex-1 overflow-y-auto px-4 py-3 space-y-2"></div>
+    <div class="px-3 py-3 border-t border-white/5 flex gap-2">
+      <input id="ai-in" class="inp flex-1" data-ph="ph_question" onkeydown="if(event.key==='Enter')sendAI()"/>
+      <button onclick="sendAI()" class="w-11 h-11 rounded-xl bg-violet-600 flex items-center justify-center"><i class="fa-solid fa-paper-plane text-sm"></i></button>
+    </div>
+  </div>
+</div>
+
+<div id="m-chat" class="modal" onclick="if(event.target===this)closeM('m-chat')">
+  <div class="sheet flex flex-col p-0" style="height:75vh;padding:0">
+    <div class="flex items-center gap-2 px-4 py-3 border-b border-white/5">
+      <button onclick="closeM('m-chat')" class="w-8 h-8 rounded-full bg-white/5"><i class="fa-solid fa-arrow-left text-slate-400 text-sm"></i></button>
+      <p class="font-semibold text-sm" id="chat-title">Chat</p>
+    </div>
+    <div id="chat-msgs" class="flex-1 overflow-y-auto px-4 py-3 space-y-2"></div>
+    <div class="px-3 py-3 border-t border-white/5 flex gap-2">
+      <input id="chat-in" class="inp flex-1" onkeydown="if(event.key==='Enter')sendChat()"/>
+      <button onclick="sendChat()" class="w-11 h-11 rounded-xl bg-violet-600 flex items-center justify-center"><i class="fa-solid fa-paper-plane text-sm"></i></button>
+    </div>
+  </div>
+</div>
+
+<div id="m-comments" class="modal" onclick="if(event.target===this)closeM('m-comments')">
+  <div class="sheet">
+    <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3"></div>
+    <h3 class="font-bold mb-3" data-i="comments">Пікірлер</h3>
+    <div id="cmt-list" class="space-y-2 mb-3 max-h-48 overflow-y-auto"></div>
+    <div class="flex gap-2">
+      <input id="cmt-in" class="inp flex-1" data-ph="ph_comment" onkeydown="if(event.key==='Enter')addCmt()"/>
+      <button onclick="addCmt()" class="px-4 rounded-xl bg-violet-600 text-sm font-medium" data-i="send">Жіберу</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== i18n ===== */
+var LANG = {
+kk:{
+tagline:'Learn · Connect · Explore · Create',land_desc:'Оқушылардың қызығушылықтарын біріктіретін цифрлық білім беру экожүйесі',
+register:'Тіркелу',login:'Кіру',reg_sub:'Аккаунт жасап, контент жариялаңыз',login_sub:'Аккаунтыңызға кіріңіз',
+create_acc:'Аккаунт жасау',have_acc:'Аккаунт бар ма?',no_acc:'Аккаунт жоқ па?',
+hello:'Сәлем',what_learn:'Бүгін не үйренеміз?',write_post:'Пост жазу',make_short:'Shorts',feed:'Лента',
+no_posts:'Әлі пост жоқ. Біріншіні жасаңыз!',no_shorts:'Shorts жоқ',all:'Барлығы',school:'Мектепішілік',region:'Аймақтық',national:'Жалпыұлттық',
+new_comm:'Жаңа қауымдастық',ai_title:'AI Көмекші',ai_sub:'Тапсырманы түсіндіру',edit_prof:'Профильді өңдеу',
+posts:'Пост',comms:'Қауымдастық',my_posts:'Менің посттарым',logout:'Шығу',publish:'Жариялау',save:'Сақтау',cancel:'Болдырмау',
+change_photo:'Суретті өзгерту',language:'Тіл',create:'Құру',comments:'Пікірлер',send:'Жіберу',
+nav_home:'Басты',nav_comm:'Қауымдастық',nav_chats:'Чаттар',nav_prof:'Профиль',
+ph_name:'Толық аты',ph_user:'Username',ph_email:'Email',ph_pass:'Құпия сөз (мин. 6)',ph_pass2:'Құпия сөз',ph_city:'Қала',ph_school:'Мектеп',
+ph_email_user:'Email немесе username',ph_search_comm:'Қауымдастық іздеу...',ph_post:'Не ойлайсыз?',ph_title:'Тақырып',ph_desc:'Сипаттама',
+ph_bio:'Өзі туралы',ph_comm_name:'Қауымдастық атауы',ph_question:'Сұрағыңыз...',ph_comment:'Пікір жаз...',
+err_fields:'Барлық өрістерді толтырыңыз',err_pass:'Құпия сөз кемінде 6 таңба',err_login:'Email/username және құпия сөз енгізіңіз',
+ok_reg:'Аккаунт жасалды!',ok_login:'Сәтті кірдіңіз!',ok_post:'Пост сақталды!',ok_short:'Shorts сақталды!',ok_prof:'Профиль сақталды!',
+ok_photo:'Сурет өзгертілді',ok_cmt:'Пікір қосылды',ok_comm:'Қауымдастық құрылды',ok_out:'Шықтыңыз',
+notif_none:'Жаңа хабарлама жоқ',join:'Қосылу',joined:'Қосылған',need_text:'Мәтін жазыңыз',need_title:'Тақырып енгізіңіз'
+},
+ru:{
+tagline:'Learn · Connect · Explore · Create',land_desc:'Цифровая образовательная экосистема для объединения интересов школьников',
+register:'Регистрация',login:'Войти',reg_sub:'Создайте аккаунт и публикуйте контент',login_sub:'Войдите в свой аккаунт',
+create_acc:'Создать аккаунт',have_acc:'Уже есть аккаунт?',no_acc:'Нет аккаунта?',
+hello:'Привет',what_learn:'Чему учимся сегодня?',write_post:'Написать пост',make_short:'Shorts',feed:'Лента',
+no_posts:'Постов пока нет. Создайте первый!',no_shorts:'Shorts нет',all:'Все',school:'Школьные',region:'Региональные',national:'Национальные',
+new_comm:'Новое сообщество',ai_title:'AI Помощник',ai_sub:'Объяснение заданий',edit_prof:'Редактировать профиль',
+posts:'Посты',comms:'Сообщества',my_posts:'Мои посты',logout:'Выйти',publish:'Опубликовать',save:'Сохранить',cancel:'Отмена',
+change_photo:'Сменить фото',language:'Язык',create:'Создать',comments:'Комментарии',send:'Отправить',
+nav_home:'Главная',nav_comm:'Сообщества',nav_chats:'Чаты',nav_prof:'Профиль',
+ph_name:'Полное имя',ph_user:'Username',ph_email:'Email',ph_pass:'Пароль (мин. 6)',ph_pass2:'Пароль',ph_city:'Город',ph_school:'Школа',
+ph_email_user:'Email или username',ph_search_comm:'Поиск сообществ...',ph_post:'О чём думаете?',ph_title:'Заголовок',ph_desc:'Описание',
+ph_bio:'О себе',ph_comm_name:'Название сообщества',ph_question:'Ваш вопрос...',ph_comment:'Написать комментарий...',
+err_fields:'Заполните все поля',err_pass:'Пароль не менее 6 символов',err_login:'Введите email/username и пароль',
+ok_reg:'Аккаунт создан!',ok_login:'Вы вошли!',ok_post:'Пост сохранён!',ok_short:'Shorts сохранён!',ok_prof:'Профиль сохранён!',
+ok_photo:'Фото изменено',ok_cmt:'Комментарий добавлен',ok_comm:'Сообщество создано',ok_out:'Вы вышли',
+notif_none:'Нет новых уведомлений',join:'Вступить',joined:'Вы в сообществе',need_text:'Напишите текст',need_title:'Введите заголовок'
+},
+en:{
+tagline:'Learn · Connect · Explore · Create',land_desc:'A digital learning ecosystem that connects students by interests',
+register:'Sign up',login:'Log in',reg_sub:'Create an account and publish content',login_sub:'Sign in to your account',
+create_acc:'Create account',have_acc:'Already have an account?',no_acc:'No account?',
+hello:'Hi',what_learn:'What will we learn today?',write_post:'Write a post',make_short:'Shorts',feed:'Feed',
+no_posts:'No posts yet. Create the first one!',no_shorts:'No Shorts',all:'All',school:'School',region:'Regional',national:'National',
+new_comm:'New community',ai_title:'AI Assistant',ai_sub:'Homework help',edit_prof:'Edit profile',
+posts:'Posts',comms:'Communities',my_posts:'My posts',logout:'Log out',publish:'Publish',save:'Save',cancel:'Cancel',
+change_photo:'Change photo',language:'Language',create:'Create',comments:'Comments',send:'Send',
+nav_home:'Home',nav_comm:'Communities',nav_chats:'Chats',nav_prof:'Profile',
+ph_name:'Full name',ph_user:'Username',ph_email:'Email',ph_pass:'Password (min 6)',ph_pass2:'Password',ph_city:'City',ph_school:'School',
+ph_email_user:'Email or username',ph_search_comm:'Search communities...',ph_post:'What is on your mind?',ph_title:'Title',ph_desc:'Description',
+ph_bio:'About you',ph_comm_name:'Community name',ph_question:'Your question...',ph_comment:'Write a comment...',
+err_fields:'Fill in all fields',err_pass:'Password must be at least 6 characters',err_login:'Enter email/username and password',
+ok_reg:'Account created!',ok_login:'Logged in!',ok_post:'Post saved!',ok_short:'Short saved!',ok_prof:'Profile saved!',
+ok_photo:'Photo updated',ok_cmt:'Comment added',ok_comm:'Community created',ok_out:'Logged out',
+notif_none:'No new notifications',join:'Join',joined:'Joined',need_text:'Write some text',need_title:'Enter a title'
+},
+tr:{
+tagline:'Learn · Connect · Explore · Create',land_desc:'Öğrencilerin ilgi alanlarına göre bir araya geldiği dijital öğrenme ekosistemi',
+register:'Kayıt ol',login:'Giriş yap',reg_sub:'Hesap oluşturun ve içerik paylaşın',login_sub:'Hesabınıza giriş yapın',
+create_acc:'Hesap oluştur',have_acc:'Hesabınız var mı?',no_acc:'Hesabınız yok mu?',
+hello:'Merhaba',what_learn:'Bugün ne öğreneceğiz?',write_post:'Gönderi yaz',make_short:'Shorts',feed:'Akış',
+no_posts:'Henüz gönderi yok. İlkini oluşturun!',no_shorts:'Shorts yok',all:'Tümü',school:'Okul',region:'Bölgesel',national:'Ulusal',
+new_comm:'Yeni topluluk',ai_title:'AI Asistan',ai_sub:'Ödev yardımı',edit_prof:'Profili düzenle',
+posts:'Gönderiler',comms:'Topluluklar',my_posts:'Gönderilerim',logout:'Çıkış',publish:'Yayınla',save:'Kaydet',cancel:'İptal',
+change_photo:'Fotoğrafı değiştir',language:'Dil',create:'Oluştur',comments:'Yorumlar',send:'Gönder',
+nav_home:'Ana',nav_comm:'Topluluklar',nav_chats:'Sohbet',nav_prof:'Profil',
+ph_name:'Ad soyad',ph_user:'Username',ph_email:'Email',ph_pass:'Şifre (min 6)',ph_pass2:'Şifre',ph_city:'Şehir',ph_school:'Okul',
+ph_email_user:'Email veya username',ph_search_comm:'Topluluk ara...',ph_post:'Aklınızdan ne geçiyor?',ph_title:'Başlık',ph_desc:'Açıklama',
+ph_bio:'Hakkınızda',ph_comm_name:'Topluluk adı',ph_question:'Sorunuz...',ph_comment:'Yorum yaz...',
+err_fields:'Tüm alanları doldurun',err_pass:'Şifre en az 6 karakter',err_login:'Email/username ve şifre girin',
+ok_reg:'Hesap oluşturuldu!',ok_login:'Giriş yapıldı!',ok_post:'Gönderi kaydedildi!',ok_short:'Short kaydedildi!',ok_prof:'Profil kaydedildi!',
+ok_photo:'Fotoğraf güncellendi',ok_cmt:'Yorum eklendi',ok_comm:'Topluluk oluşturuldu',ok_out:'Çıkış yapıldı',
+notif_none:'Yeni bildirim yok',join:'Katıl',joined:'Katıldınız',need_text:'Metin yazın',need_title:'Başlık girin'
+}
+};
+
+var lang = localStorage.getItem('ev_lang') || 'kk';
+function t(k){ return (LANG[lang] && LANG[lang][k]) || (LANG.en[k]) || k; }
+function setLang(l){
+  lang = l;
+  localStorage.setItem('ev_lang', l);
+  document.getElementById('lang-badge').textContent = l.toUpperCase();
+  document.querySelectorAll('[data-i]').forEach(function(el){
+    var k = el.getAttribute('data-i');
+    if (k && t(k)) el.textContent = t(k);
+  });
+  document.querySelectorAll('[data-ph]').forEach(function(el){
+    var k = el.getAttribute('data-ph');
+    if (k && t(k)) el.placeholder = t(k);
+  });
+  document.querySelectorAll('.lang-btn').forEach(function(b){
+    b.classList.toggle('border-violet-500', b.getAttribute('data-lang')===lang);
+    b.classList.toggle('text-violet-300', b.getAttribute('data-lang')===lang);
+  });
+  renderFeed(); renderShorts(); renderComms(); renderMyPosts();
+  if (DB.user) updateProf();
+}
+
+/* ===== DB (localStorage) ===== */
+var KEY = 'eduverse_db_v3';
+var DB = { user:null, posts:[], shorts:[], joined:[], likes:{}, comments:{}, accounts:{} };
+
+function load(){
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) {
+      var d = JSON.parse(raw);
+      DB = Object.assign(DB, d);
+      if (!DB.accounts) DB.accounts = {};
+      if (!DB.likes) DB.likes = {};
+      if (!DB.comments) DB.comments = {};
+      if (!DB.joined) DB.joined = [];
+      if (!DB.posts) DB.posts = [];
+      if (!DB.shorts) DB.shorts = [];
+    }
+  } catch(e) { console.warn(e); }
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch(e) { toast('Storage error'); }
+}
+
+function seed(){
+  if (DB.posts.length === 0) {
+    DB.posts = [
+      {id:'d1', text:'Бүгін бірінші Telegram ботты жасадым! / Made my first Telegram bot today!', community:'Python Club', author:'Ali', username:'ali', avatar:'ali', time:Date.now()-7200000, likes:12, mine:false},
+      {id:'d2', text:'Reading Abai — who else? / Абайды оқып жатырмын', community:'Books', author:'Sara', username:'sara', avatar:'sara', time:Date.now()-18000000, likes:8, mine:false}
+    ];
+  }
+  if (DB.shorts.length === 0) {
+    DB.shorts = [
+      {id:'s1', title:'Quantum in 60s', desc:'Why electrons can be in two places', topic:'Science', author:'science_kz', likes:240, mine:false, time:Date.now()-86400000},
+      {id:'s2', title:'Python loops', desc:'for vs while', topic:'Programming', author:'code_kz', likes:180, mine:false, time:Date.now()-172800000}
+    ];
+  }
+  save();
+}
+
+/* ===== UI helpers ===== */
+function toast(msg){
+  var c = document.getElementById('toasts');
+  var d = document.createElement('div');
+  d.className = 'toast';
+  d.innerHTML = '<i class="fa-solid fa-circle-check text-violet-400"></i><span>'+esc(msg)+'</span>';
+  c.appendChild(d);
+  setTimeout(function(){ d.remove(); }, 2400);
+}
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function go(id){
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('on'); });
+  var el = document.getElementById(id);
+  if (el) el.classList.add('on');
+}
+function closeM(id){ document.getElementById(id).classList.remove('open'); }
+function openM(id){ document.getElementById(id).classList.add('open'); }
+function avUrl(seed){ return 'https://api.dicebear.com/7.x/avataaars/svg?seed='+encodeURIComponent(seed||'user')+'&backgroundColor=1c1829'; }
+function ago(ts){
+  var s = Math.floor((Date.now()-ts)/1000);
+  if (s < 60) return 'now';
+  if (s < 3600) return Math.floor(s/60)+'m';
+  if (s < 86400) return Math.floor(s/3600)+'h';
+  return Math.floor(s/86400)+'d';
+}
+
+/* ===== Auth ===== */
+function doRegister(){
+  var name = document.getElementById('r-name').value.trim();
+  var user = document.getElementById('r-user').value.trim().replace(/\s/g,'');
+  var email = document.getElementById('r-email').value.trim().toLowerCase();
+  var pass = document.getElementById('r-pass').value;
+  var grade = document.getElementById('r-grade').value;
+  var city = document.getElementById('r-city').value.trim();
+  var school = document.getElementById('r-school').value.trim();
+  if (!name || !user || !email) { toast(t('err_fields')); return; }
+  if (pass.length < 6) { toast(t('err_pass')); return; }
+  var account = {
+    fullName: name, username: user, email: email, pass: pass,
+    grade: grade, city: city || '', school: school || '', bio: '',
+    xp: 50, avatar: user, created: Date.now()
+  };
+  DB.accounts[email] = account;
+  DB.accounts[user.toLowerCase()] = account;
+  DB.user = account;
+  seed();
+  save();
+  toast(t('ok_reg'));
+  setTimeout(enterApp, 400);
+}
+
+function doLogin(){
+  var login = document.getElementById('l-email').value.trim().toLowerCase();
+  var pass = document.getElementById('l-pass').value;
+  if (!login || !pass) { toast(t('err_login')); return; }
+  var acc = DB.accounts[login];
+  if (acc && acc.pass === pass) {
+    DB.user = acc;
+    save();
+    seed();
+    toast(t('ok_login'));
+    setTimeout(enterApp, 350);
+    return;
+  }
+  // demo fallback: if no accounts, create session user
+  if (Object.keys(DB.accounts).length === 0) {
+    DB.user = {
+      fullName: 'Demo User', username: login.split('@')[0] || 'demo', email: login,
+      pass: pass, grade: '9', city: '', school: '', bio: '', xp: 100, avatar: login, created: Date.now()
+    };
+    DB.accounts[login] = DB.user;
+    save(); seed();
+    toast(t('ok_login'));
+    setTimeout(enterApp, 350);
+    return;
+  }
+  toast(t('err_login'));
+}
+
+function logout(){
+  DB.user = null;
+  save();
+  document.getElementById('app').classList.add('hidden');
+  go('sc-land');
+  toast(t('ok_out'));
+}
+
+function enterApp(){
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('on'); });
+  document.getElementById('app').classList.remove('hidden');
+  updateProf();
+  renderFeed();
+  renderShorts();
+  renderComms();
+  renderMyPosts();
+  setLang(lang);
+}
+
+/* ===== Profile ===== */
+function updateProf(){
+  var u = DB.user; if (!u) return;
+  document.getElementById('hi-name').textContent = (u.fullName||'').split(' ')[0];
+  document.getElementById('p-name').textContent = u.fullName;
+  document.getElementById('p-user').textContent = '@' + u.username;
+  document.getElementById('p-grade').textContent = u.grade;
+  document.getElementById('p-bio').textContent = u.bio || '—';
+  document.getElementById('p-school').textContent = u.school || '—';
+  document.getElementById('p-city').textContent = u.city || '—';
+  document.getElementById('p-xp').textContent = (u.xp||0).toLocaleString();
+  document.getElementById('p-posts').textContent = DB.posts.filter(function(p){return p.mine;}).length;
+  document.getElementById('p-comms').textContent = (DB.joined||[]).length;
+  document.getElementById('p-avatar').src = avUrl(u.avatar);
+}
+
+function openEdit(){
+  var u = DB.user;
+  document.getElementById('e-name').value = u.fullName||'';
+  document.getElementById('e-user').value = u.username||'';
+  document.getElementById('e-bio').value = u.bio||'';
+  document.getElementById('e-grade').value = u.grade||'9';
+  document.getElementById('e-city').value = u.city||'';
+  document.getElementById('e-school').value = u.school||'';
+  document.getElementById('e-email').value = u.email||'';
+  document.getElementById('edit-av').src = avUrl(u.avatar);
+  openM('m-edit');
+  closeFab();
+}
+
+function saveProfile(){
+  var u = DB.user;
+  u.fullName = document.getElementById('e-name').value.trim() || u.fullName;
+  u.username = document.getElementById('e-user').value.trim() || u.username;
+  u.bio = document.getElementById('e-bio').value.trim();
+  u.grade = document.getElementById('e-grade').value;
+  u.city = document.getElementById('e-city').value.trim();
+  u.school = document.getElementById('e-school').value.trim();
+  u.email = document.getElementById('e-email').value.trim() || u.email;
+  // update accounts index
+  if (u.email) DB.accounts[u.email.toLowerCase()] = u;
+  if (u.username) DB.accounts[u.username.toLowerCase()] = u;
+  save();
+  updateProf();
+  closeM('m-edit');
+  toast(t('ok_prof'));
+}
+
+function changeAvatar(){
+  if (!DB.user) return;
+  var seeds = ['fox','cat','bear','owl','panda','robot','star','moon','wave','leaf', Date.now().toString(36)];
+  DB.user.avatar = seeds[Math.floor(Math.random()*seeds.length)] + '_' + (DB.user.username||'u');
+  save();
+  updateProf();
+  var editAv = document.getElementById('edit-av');
+  if (editAv) editAv.src = avUrl(DB.user.avatar);
+  toast(t('ok_photo'));
+}
+
+/* ===== Content ===== */
+function openCreatePost(){ closeFab(); document.getElementById('post-txt').value=''; openM('m-post'); }
+function openCreateShort(){ closeFab(); document.getElementById('short-title').value=''; document.getElementById('short-desc').value=''; openM('m-short'); }
+function openCreateComm(){ closeFab(); document.getElementById('c-name').value=''; openM('m-comm'); }
+function openLang(){ openM('m-lang'); }
+
+function publishPost(){
+  var text = document.getElementById('post-txt').value.trim();
+  if (!text) { toast(t('need_text')); return; }
+  if (!DB.user) return;
+  var post = {
+    id: 'p'+Date.now(),
+    text: text,
+    community: document.getElementById('post-comm').value,
+    author: DB.user.fullName,
+    username: DB.user.username,
+    avatar: DB.user.avatar,
+    time: Date.now(),
+    likes: 0,
+    mine: true
+  };
+  DB.posts.unshift(post);
+  DB.user.xp = (DB.user.xp||0) + 25;
+  save();
+  closeM('m-post');
+  toast(t('ok_post'));
+  renderFeed(); renderMyPosts(); updateProf();
+  showPg('home');
+}
+
+function publishShort(){
+  var title = document.getElementById('short-title').value.trim();
+  if (!title) { toast(t('need_title')); return; }
+  if (!DB.user) return;
+  var s = {
+    id: 's'+Date.now(),
+    title: title,
+    desc: document.getElementById('short-desc').value.trim() || title,
+    topic: document.getElementById('short-topic').value,
+    author: DB.user.username,
+    likes: 0,
+    mine: true,
+    time: Date.now()
+  };
+  DB.shorts.unshift(s);
+  DB.user.xp = (DB.user.xp||0) + 30;
+  save();
+  closeM('m-short');
+  toast(t('ok_short'));
+  renderShorts(); updateProf();
+  showPg('shorts');
+}
+
+function delPost(id){
+  if (!confirm('OK?')) return;
+  DB.posts = DB.posts.filter(function(p){ return p.id !== id; });
+  save();
+  renderFeed(); renderMyPosts(); updateProf();
+}
+
+function delShort(id){
+  if (!confirm('OK?')) return;
+  DB.shorts = DB.shorts.filter(function(s){ return s.id !== id; });
+  save();
+  renderShorts();
+}
+
+function toggleLike(id, btn){
+  var p = DB.posts.find(function(x){ return x.id===id; });
+  if (!p) return;
+  if (DB.likes[id]) { delete DB.likes[id]; btn.classList.remove('liked'); btn.querySelector('i').className='fa-regular fa-heart'; }
+  else { DB.likes[id]=true; btn.classList.add('liked'); btn.querySelector('i').className='fa-solid fa-heart'; DB.user.xp=(DB.user.xp||0)+2; }
+  save();
+  btn.querySelector('.lc').textContent = p.likes + (DB.likes[id]?1:0);
+  updateProf();
+}
+
+var cmtPost = null;
+function openComments(id){
+  cmtPost = id;
+  if (!DB.comments[id]) DB.comments[id] = [];
+  renderCmt();
+  openM('m-comments');
+}
+function renderCmt(){
+  var list = document.getElementById('cmt-list');
+  var arr = DB.comments[cmtPost] || [];
+  if (!arr.length) { list.innerHTML = '<p class="text-sm text-slate-500 text-center py-3">—</p>'; return; }
+  list.innerHTML = arr.map(function(c){
+    return '<div class="flex gap-2"><img src="'+avUrl(c.avatar)+'" class="w-8 h-8 rounded-full"/><div><p class="text-sm font-medium">'+esc(c.author)+'</p><p class="text-sm text-slate-400">'+esc(c.text)+'</p></div></div>';
+  }).join('');
+}
+function addCmt(){
+  var text = document.getElementById('cmt-in').value.trim();
+  if (!text || !cmtPost) return;
+  if (!DB.comments[cmtPost]) DB.comments[cmtPost]=[];
+  DB.comments[cmtPost].push({ author: (DB.user.fullName||'').split(' ')[0], avatar: DB.user.avatar, text: text, time: Date.now() });
+  save();
+  document.getElementById('cmt-in').value='';
+  renderCmt(); renderFeed();
+  toast(t('ok_cmt'));
+}
+
+function renderFeed(){
+  var box = document.getElementById('feed');
+  var empty = document.getElementById('feed-empty');
+  if (!DB.posts.length) { box.innerHTML=''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  box.innerHTML = DB.posts.map(function(p){
+    var liked = !!DB.likes[p.id];
+    var lc = p.likes + (liked?1:0);
+    var cc = (DB.comments[p.id]||[]).length;
+    return '<article class="rounded-2xl bg-card border border-white/5 p-4 mb-3">'+
+      '<div class="flex items-center gap-3 mb-2">'+
+      '<img src="'+avUrl(p.avatar)+'" class="w-10 h-10 rounded-full"/>'+
+      '<div class="flex-1 min-w-0"><p class="font-medium text-sm">'+esc(p.author)+'</p>'+
+      '<p class="text-[11px] text-slate-500">'+esc(p.community)+' · '+ago(p.time)+'</p></div>'+
+      (p.mine?'<button onclick="delPost(\''+p.id+'\')" class="text-slate-500 text-xs"><i class="fa-solid fa-trash"></i></button>':'')+
+      '</div>'+
+      '<p class="text-sm text-slate-200 mb-3 whitespace-pre-wrap">'+esc(p.text)+'</p>'+
+      '<div class="flex justify-between text-slate-500 text-sm">'+
+      '<button onclick="toggleLike(\''+p.id+'\',this)" class="flex items-center gap-1 '+(liked?'liked':'')+'"><i class="fa-'+(liked?'solid':'regular')+' fa-heart"></i> <span class="lc text-xs">'+lc+'</span></button>'+
+      '<button onclick="openComments(\''+p.id+'\')" class="flex items-center gap-1"><i class="fa-regular fa-comment"></i> <span class="text-xs">'+cc+'</span></button>'+
+      '<button onclick="toast(\'OK\')"><i class="fa-solid fa-share-nodes"></i></button>'+
+      '</div></article>';
+  }).join('');
+}
+
+function renderShorts(){
+  var box = document.getElementById('shorts-box');
+  var empty = document.getElementById('shorts-empty');
+  if (!DB.shorts.length) { box.innerHTML=''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  box.innerHTML = DB.shorts.map(function(s){
+    return '<div class="min-h-[70vh] flex items-center justify-center relative bg-gradient-to-b from-violet-950/60 to-surface px-6 py-10">'+
+      '<div class="text-center max-w-xs">'+
+      '<div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-violet-500/20 flex items-center justify-center"><i class="fa-solid fa-play text-violet-300 text-xl"></i></div>'+
+      '<h3 class="text-xl font-bold mb-2">'+esc(s.title)+'</h3>'+
+      '<p class="text-slate-400 text-sm mb-2">'+esc(s.desc)+'</p>'+
+      '<p class="text-xs text-violet-400">#'+esc(s.topic)+'</p>'+
+      '<p class="text-xs text-slate-500 mt-3">@'+esc(s.author)+'</p>'+
+      (s.mine?'<button onclick="delShort(\''+s.id+'\')" class="mt-4 text-red-400 text-xs"><i class="fa-solid fa-trash"></i></button>':'')+
+      '</div></div>';
+  }).join('');
+}
+
+function renderMyPosts(){
+  var box = document.getElementById('my-posts');
+  var mine = DB.posts.filter(function(p){ return p.mine; });
+  if (!mine.length) { box.innerHTML = '<p class="text-sm text-slate-500 py-2">—</p>'; return; }
+  box.innerHTML = mine.map(function(p){
+    return '<div class="rounded-xl bg-card border border-white/5 p-3 flex justify-between gap-2">'+
+      '<div class="min-w-0"><p class="text-sm text-slate-200 truncate">'+esc(p.text)+'</p><p class="text-[11px] text-slate-500">'+esc(p.community)+' · '+ago(p.time)+'</p></div>'+
+      '<button onclick="delPost(\''+p.id+'\')" class="text-red-400/80 text-xs shrink-0"><i class="fa-solid fa-trash"></i></button></div>';
+  }).join('');
+}
+
+var COMM_LIST = [
+  {name:'Programming', type:'national', members:'3.8k', icon:'code', color:'violet'},
+  {name:'Science', type:'national', members:'2.9k', icon:'flask', color:'cyan'},
+  {name:'Books', type:'school', members:'1.5k', icon:'book', color:'amber'},
+  {name:'Music', type:'region', members:'2.1k', icon:'music', color:'fuchsia'}
+];
+
+function renderComms(){
+  var grid = document.getElementById('comm-grid');
+  grid.innerHTML = COMM_LIST.map(function(c){
+    var isJ = (DB.joined||[]).indexOf(c.name)>=0;
+    return '<div class="comm-card rounded-2xl bg-card border border-white/5 p-3.5" data-type="'+c.type+'" data-name="'+c.name.toLowerCase()+'">'+
+      '<div class="w-10 h-10 rounded-xl bg-'+c.color+'-500/15 flex items-center justify-center mb-2"><i class="fa-solid fa-'+c.icon+' text-'+c.color+'-400"></i></div>'+
+      '<h4 class="font-semibold text-sm">'+c.name+'</h4>'+
+      '<p class="text-[11px] text-slate-500 mb-2">'+c.members+'</p>'+
+      '<button onclick="toggleJoin(this,\''+c.name+'\')" class="join-btn w-full py-1.5 rounded-lg bg-violet-500/15 text-violet-300 text-xs font-medium '+(isJ?'joined':'')+'">'+(isJ?t('joined'):t('join'))+'</button></div>';
+  }).join('');
+}
+
+function toggleJoin(btn, name){
+  if (!DB.joined) DB.joined = [];
+  var i = DB.joined.indexOf(name);
+  if (i>=0) { DB.joined.splice(i,1); btn.classList.remove('joined'); btn.textContent=t('join'); }
+  else { DB.joined.push(name); btn.classList.add('joined'); btn.textContent=t('joined'); DB.user.xp=(DB.user.xp||0)+15; }
+  save(); updateProf();
+}
+
+function filtComm(type, btn){
+  document.querySelectorAll('.filt').forEach(function(b){ b.classList.remove('filt-on'); b.classList.add('bg-elevated','text-slate-300','border','border-white/5'); });
+  btn.classList.add('filt-on'); btn.classList.remove('bg-elevated','text-slate-300','border','border-white/5');
+  document.querySelectorAll('.comm-card').forEach(function(c){
+    c.style.display = (type==='all'||c.dataset.type===type) ? '' : 'none';
+  });
+}
+function searchComm(q){
+  q = (q||'').toLowerCase();
+  document.querySelectorAll('.comm-card').forEach(function(c){
+    c.style.display = !q || (c.dataset.name||'').indexOf(q)>=0 ? '' : 'none';
+  });
+}
+function createComm(){
+  var name = document.getElementById('c-name').value.trim();
+  if (!name) { toast(t('err_fields')); return; }
+  if (!DB.joined) DB.joined=[];
+  DB.joined.push(name);
+  DB.user.xp=(DB.user.xp||0)+50;
+  save(); closeM('m-comm'); toast(t('ok_comm')); updateProf();
+}
+
+function showPg(pg){
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('on'); });
+  document.getElementById('pg-'+pg).classList.add('on');
+  document.querySelectorAll('.nav').forEach(function(n){ n.classList.remove('on'); n.classList.add('text-slate-500'); });
+  var b = document.querySelector('[data-pg="'+pg+'"]');
+  if (b) { b.classList.add('on'); b.classList.remove('text-slate-500'); }
+  var titles = {home:'EduVerse',shorts:'Shorts',comm:t('nav_comm'),chats:t('nav_chats'),prof:t('nav_prof')};
+  document.getElementById('hdr').textContent = titles[pg]||'EduVerse';
+  closeFab();
+  if (pg==='home') renderFeed();
+  if (pg==='shorts') renderShorts();
+  if (pg==='prof') { updateProf(); renderMyPosts(); }
+  if (pg==='comm') renderComms();
+}
+
+function toggleFab(){
+  var m = document.getElementById('fab-menu');
+  var i = document.getElementById('fab-i');
+  m.classList.toggle('open');
+  i.className = m.classList.contains('open') ? 'fa-solid fa-xmark' : 'fa-solid fa-plus';
+}
+function closeFab(){
+  document.getElementById('fab-menu').classList.remove('open');
+  document.getElementById('fab-i').className = 'fa-solid fa-plus';
+}
+
+var aiReplies = ['Good question — what part is unclear?','I will not give the full answer. What is the main idea?','Let us go step by step. First step?','Try an example first.'];
+function openAI(){
+  document.getElementById('ai-msgs').innerHTML = '<div class="flex gap-2"><div class="w-7 h-7 rounded-lg bg-violet-500/20 flex items-center justify-center"><i class="fa-solid fa-robot text-violet-400 text-xs"></i></div><div class="bg-elevated rounded-2xl px-3 py-2 text-sm max-w-[85%]">'+t('ai_sub')+'</div></div>';
+  openM('m-ai');
+}
+function sendAI(){
+  var input = document.getElementById('ai-in');
+  var text = input.value.trim(); if (!text) return;
+  var box = document.getElementById('ai-msgs');
+  box.innerHTML += '<div class="flex justify-end"><div class="bg-violet-600 rounded-2xl px-3 py-2 text-sm max-w-[85%]">'+esc(text)+'</div></div>';
+  input.value=''; box.scrollTop = box.scrollHeight;
+  setTimeout(function(){
+    box.innerHTML += '<div class="flex gap-2"><div class="w-7 h-7 rounded-lg bg-violet-500/20 flex items-center justify-center"><i class="fa-solid fa-robot text-violet-400 text-xs"></i></div><div class="bg-elevated rounded-2xl px-3 py-2 text-sm max-w-[85%]">'+aiReplies[Math.floor(Math.random()*aiReplies.length)]+'</div></div>';
+    box.scrollTop = box.scrollHeight;
+  }, 500);
+}
+function openChat(name, msg){
+  document.getElementById('chat-title').textContent = name;
+  document.getElementById('chat-msgs').innerHTML = '<div class="flex justify-start"><div class="bg-elevated rounded-2xl px-3 py-2 text-sm max-w-[80%]">'+esc(msg)+'</div></div>';
+  openM('m-chat');
+}
+function sendChat(){
+  var input = document.getElementById('chat-in');
+  var text = input.value.trim(); if (!text) return;
+  var box = document.getElementById('chat-msgs');
+  box.innerHTML += '<div class="flex justify-end"><div class="bg-violet-600 rounded-2xl px-3 py-2 text-sm max-w-[80%]">'+esc(text)+'</div></div>';
+  input.value=''; box.scrollTop = box.scrollHeight;
+}
+
+/* ===== init ===== */
+load();
+setLang(lang);
+if (DB.user) {
+  seed();
+  enterApp();
+}
+</script>
+</body>
+</html>
